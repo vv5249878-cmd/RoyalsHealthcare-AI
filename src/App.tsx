@@ -29,8 +29,40 @@ const DEFAULT_SETTINGS: HospitalSettings = {
   razorpayConfigured: false,
 };
 
+const IS_GITHUB_PAGES =
+  typeof window !== 'undefined' && window.location.hostname.endsWith('.github.io');
+
+function readRoutePath(): string {
+  if (IS_GITHUB_PAGES) {
+    const raw = window.location.hash.replace(/^#/, '');
+    return raw.startsWith('/') ? raw : '/';
+  }
+  return window.location.pathname || '/';
+}
+
+function writeRoutePath(nextPath: string, replace = false): void {
+  if (IS_GITHUB_PAGES) {
+    const targetHash = nextPath === '/' ? '#/' : `#${nextPath}`;
+    if (window.location.hash !== targetHash) {
+      if (replace) {
+        window.history.replaceState({}, '', targetHash);
+      } else {
+        window.history.pushState({}, '', targetHash);
+      }
+    }
+    return;
+  }
+  if (window.location.pathname !== nextPath) {
+    if (replace) {
+      window.history.replaceState({}, '', nextPath);
+    } else {
+      window.history.pushState({}, '', nextPath);
+    }
+  }
+}
+
 export default function App() {
-  const [path, setPath] = useState<string>(() => window.location.pathname || '/');
+  const [path, setPath] = useState<string>(() => readRoutePath());
   const [user, setUser] = useState<AuthUser | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [settings, setSettings] = useState<HospitalSettings>(DEFAULT_SETTINGS);
@@ -41,17 +73,19 @@ export default function App() {
   const [portalRefreshTick, setPortalRefreshTick] = useState(0);
 
   const navigate = useCallback((nextPath: string) => {
-    if (window.location.pathname !== nextPath) {
-      window.history.pushState({}, '', nextPath);
-    }
+    writeRoutePath(nextPath, false);
     setPath(nextPath);
     window.scrollTo({ top: 0 });
   }, []);
 
   useEffect(() => {
-    const onPop = () => setPath(window.location.pathname || '/');
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
+    const onRouteChange = () => setPath(readRoutePath());
+    window.addEventListener('popstate', onRouteChange);
+    window.addEventListener('hashchange', onRouteChange);
+    return () => {
+      window.removeEventListener('popstate', onRouteChange);
+      window.removeEventListener('hashchange', onRouteChange);
+    };
   }, []);
 
   const loadSettings = useCallback(async () => {
@@ -108,9 +142,7 @@ export default function App() {
     if (!authReady || !user) return;
     if (isLoginOrHomePath) {
       const target = user.role === 'admin' ? '/admin' : '/patient';
-      if (window.location.pathname !== target) {
-        window.history.replaceState({}, '', target);
-      }
+      writeRoutePath(target, true);
       setPath(target);
     }
   }, [authReady, user, isLoginOrHomePath]);

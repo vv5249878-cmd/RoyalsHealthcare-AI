@@ -1,5 +1,6 @@
 import type { AuthUser, HospitalSettings } from '../lib/types';
 import { RoleLoginSwitch } from '../components/RoleLoginSwitch';
+import heroHospitalImg from '../assets/images/hero_hospital_exterior_1798036623955.jpg';
 
 interface HomePageProps {
   settings: HospitalSettings;
@@ -16,7 +17,7 @@ export function HomePage({ settings, onAuthenticated }: HomePageProps) {
           {/* LEFT: Full-bleed sunlit hospital photo with measured contrast scrim */}
           <div className="lg:col-span-7 relative rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 min-h-[380px] lg:min-h-[520px] bg-gradient-to-br from-blue-50 to-slate-100 dark:from-slate-800 dark:to-slate-900">
             <img
-              src="/src/assets/images/hero_hospital_exterior_1798036623955.jpg"
+              src={heroHospitalImg}
               alt={`${settings.hospitalName} building exterior`}
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
