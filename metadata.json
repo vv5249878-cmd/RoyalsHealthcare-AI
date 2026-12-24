@@ -1,0 +1,8 @@
+{
+  "name": "Remix Intelligent Healthcare Administrative Automation Agent",
+  "description": "Single-hospital administration and patient portal featuring one-admin RBAC, doctor directory, appointment scheduling with conflict prevention, room and admission management, INR billing, subscription plans, email notifications, reports, and an AI administrative assistant.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
